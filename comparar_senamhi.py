@@ -93,12 +93,14 @@ for nom, baja in (("costa y valle bajo (<600 m)", True), ("sierra", False)):
 F = lambda *x: datetime(*x)
 for franja, h0, h1 in (("día 31/12 08–18", F(2026, 12, 31, 8), F(2026, 12, 31, 18)),
                        ("noche 31/12 19–23", F(2026, 12, 31, 19), F(2026, 12, 31, 23)),
+                       ("medianoche", F(2027, 1, 1, 0), F(2027, 1, 1, 0)),
                        ("madrugada 01/01 00–07", F(2027, 1, 1, 0), F(2027, 1, 1, 7))):
     for c, u in (("t", "°C"), ("w", "m/s")):
-        e = np.concatenate([(s[c + "m"] - s[c + "o"])[[h0 <= h <= h1 for h in s["hora"]]]
-                            for s in S.values() if s["alt"] < 600])
-        e = e[np.isfinite(e)]
-        print(f"costa {c} {franja}:", f"sesgo {e.mean():+.2f} {u}, n={e.size}" if e.size else "sin datos todavía")
+        o, w = (np.concatenate([s[c + q][[h0 <= h <= h1 for h in s["hora"]]]
+                                for s in S.values() if s["alt"] < 600]) for q in "om")
+        ok = np.isfinite(o)
+        print(f"costa {c} {franja}:", f"sesgo {(w - o)[ok].mean():+.2f} {u} (WRF {w[ok].mean():.2f}, "
+              f"estaciones {o[ok].mean():.2f}), n={ok.sum()}" if ok.any() else "sin datos todavía")
 bajas = [s for s in S.values() if s["alt"] < 600]
 print("viento medio costa obs/wrf", *(round(np.nanmean(np.concatenate([np.where(np.isfinite(s["wo"]), s[c], np.nan)
                                                                    for s in bajas])), 2) for c in ("wo", "wm")))
@@ -161,6 +163,7 @@ def lluvia(ax, s):
     ax.bar(b + x - 0.0085, s["rm"], 0.016, color=WRF, label="WRF")
     ax.bar(b + x + 0.0085, s["ro"], 0.016, color=OBS, label="Estación SENAMHI")
     ax.xaxis_date()
+    ax.set_ylim(0, 10)                                # deja sitio al texto sobre las barras
     ax.text(0.02, 0.93, f"Total: WRF {s['rm'].sum():.1f} mm, estación {np.nansum(s['ro']):.1f} mm".replace(".", ","),
             transform=ax.transAxes, va="top", fontsize=9)
 

@@ -4,12 +4,12 @@ Análisis de temperatura, precipitación y viento de una simulación WRF de 24 h
 del 31/12/2026 07:00 al 01/01/2027 07:00, hora local (HL = UTC−5).
 
 > Es un pronóstico experimental y no reemplaza los avisos oficiales de SENAMHI. La
-> [comparación con sus estaciones](#comparación-con-senamhi) cubre hasta las 22:00 del 31/12: la
-> medianoche y la madrugada siguen sin verificar.
+> [comparación con sus estaciones](#comparación-con-senamhi) cubre ya todo el periodo, hasta las
+> 07:00 del 01/01, con datos sin control de calidad.
 
 ## Resultados principales
 
-- **Medianoche en Lima: cálida y sin lluvia.** Entre 24,8 y 26,2 °C en las localidades
+- **Medianoche en Lima, según WRF: cálida y sin lluvia.** Entre 24,8 y 26,2 °C en las localidades
   costeras, con viento de 2 a 4 m/s, sobre todo del sur.
 - **Temperatura:** máximas de 28 a 30 °C en la costa, entre las 11:00 y las 13:00. La noche casi
   no refresca: las mínimas quedan entre 24,5 y 25,6 °C.
@@ -18,8 +18,9 @@ del 31/12/2026 07:00 al 01/01/2027 07:00, hora local (HL = UTC−5).
 - **Viento:** brisa del sur con máximo hacia las 14:00 (de 4,5 a 6 m/s en la ciudad), que se debilita
   por la noche.
 - **Frente a las estaciones de SENAMHI:** WRF acierta la lluvia de la tarde en la sierra alta, pero
-  en la costa queda 1,0 °C frío y da más del doble del viento medido. Es probable que la
-  medianoche real sea algo más cálida que la pronosticada.
+  en la costa queda 1,0 °C frío y da más del doble del viento medido. Como se esperaba, **la
+  medianoche real fue más cálida que la pronosticada**: 26,2 °C de media en 11 estaciones, frente a
+  25,0 °C en WRF. El modelo tampoco dio la llovizna de madrugada medida en Villa María del Triunfo.
 
 | Localidad | Altura en el modelo (m) | T máx (°C) | T mín (°C) | T a medianoche (°C) | Viento máx (m/s) | Viento a medianoche | Lluvia 24 h (mm) |
 |---|--:|--:|--:|--:|--:|---|--:|
@@ -111,32 +112,56 @@ cuadro es la lluvia de una hora, sin interpolar.
 
 ## Comparación con SENAMHI
 
-Información consultada el 31/12/2026 a las 22:10 HL en el
-[Observatorio de SENAMHI](https://observatorio.senamhi.gob.pe). Hay dos comparaciones distintas:
+Información del [Observatorio de SENAMHI](https://observatorio.senamhi.gob.pe). Las lecturas de las
+estaciones se consultaron el 01/01/2027 a las 08:41 HL; los pronósticos por zona y los avisos, el
+31/12/2026 a las 22:10 HL. Hay dos comparaciones distintas:
 con lo **medido** en sus estaciones, que indica si WRF acertó, y con lo **pronosticado** por
 SENAMHI, que solo indica si ambos coinciden.
 
 ### Con las estaciones
 
-Lecturas horarias de 18 estaciones automáticas dentro de d03, de las 08:00 a las 20:00–22:00.
+Lecturas horarias de 18 estaciones automáticas dentro de d03, de las 08:00 del 31/12 a las 07:00
+del 01/01. A cuatro estaciones les faltan entre una y tres horas, y a San Borja, cinco de viento.
 
 ![Temperatura de WRF y estaciones](figuras/08_senamhi_temperatura.png)
 ![Lluvia de WRF y estaciones](figuras/09_senamhi_lluvia.png)
 
 | Variable | Zona | Resultado |
 |---|---|---|
-| Temperatura | Costa y valle bajo (11 estaciones) | WRF 1,0 °C más frío de media; 1,2 °C de 19:00 a 22:00 |
-| Temperatura | Sierra (2 estaciones) | Error medio de 1,4 °C; WRF no reproduce la máxima de la mañana |
-| Viento | Costa y valle bajo (11 estaciones) | WRF 3,6 m/s, estaciones 1,6 m/s |
-| Lluvia | Costa y valle bajo (10 estaciones) | Ni WRF ni las estaciones registran lluvia |
-| Lluvia | San Mateo de Otao (3506 m) | WRF 11,0 mm, estación 18,8 mm; **ambos con el pico a las 17:00** |
-| Lluvia | Santiago de Tuna (2926 m) | WRF 16,0 mm desde la mañana, estación 7,8 mm desde las 18:00 |
+| Temperatura | Costa y valle bajo (11 estaciones) | WRF 1,0 °C más frío de media: 0,9 °C de 08:00 a 18:00, 1,2 °C de 19:00 a 23:00 y 0,9 °C de 00:00 a 07:00 |
+| Temperatura | Sierra (2 estaciones) | Error absoluto medio de 1,2 °C; WRF no reproduce la máxima de la mañana |
+| Viento | Costa y valle bajo (11 estaciones) | WRF 3,1 m/s, estaciones 1,4 m/s; de madrugada, 2,2 y 0,9 m/s |
+| Lluvia | Costa y valle bajo (10 estaciones) | Nueve estaciones sin lluvia; Villa María del Triunfo, 2,3 mm desde las 23:00. WRF no pasa de 0,2 mm en ninguna |
+| Lluvia | San Mateo de Otao (3506 m) | WRF 11,8 mm, estación 18,8 mm; **ambos con el pico a las 17:00** |
+| Lluvia | Santiago de Tuna (2926 m) | WRF 16,2 mm desde la mañana, estación 7,8 mm desde las 18:00 |
 | Lluvia | Santa Eulalia y Chosica (unos 900 m) | WRF nada, estaciones 3,2 y 1,7 mm al anochecer |
 
+Medianoche y madrugada en la costa y el valle bajo:
+
+| Estación | Altitud (m) | Medianoche: estación (°C) | WRF (°C) | Mínima de madrugada: estación (°C) | WRF (°C) |
+|---|--:|--:|--:|--:|--:|
+| San Martín de Porres | 56 | 27,4 | 25,5 | 26,7 | 25,3 |
+| Las Palmas | 74 | 26,3 | 25,1 | 26,1 | 24,8 |
+| Campo de Marte | 117 | 26,6 | 24,9 | 26,0 | 24,6 |
+| San Borja | 128 | 26,2 | 24,8 | 25,2 | 24,6 |
+| Carabayllo | 179 | 27,4 | 25,0 | 25,4 | 24,6 |
+| Puente Piedra | 180 | 27,5 | 25,3 | 25,9 | 24,9 |
+| San Juan de Lurigancho | 240 | 26,0 | 24,7 | 24,3 | 24,3 |
+| Von Humboldt | 247 | 25,5 | 25,6 | 25,0 | 24,8 |
+| Santa Anita | 253 | 25,0 | 24,8 | 24,5 | 24,1 |
+| Ceres | 339 | 25,5 | 25,3 | 24,5 | 24,3 |
+| Ñaña | 553 | 24,6 | 24,2 | 23,4 | 23,1 |
+| **Media** | | **26,2** | **25,0** | **25,2** | **24,5** |
+
+- **Medianoche:** WRF queda de media 1,2 °C por debajo de lo medido y es más frío en 10 de las 11 estaciones. La
+  diferencia es de 1,2 a 2,4 °C por debajo de 200 m; entre 240 y 560 m no pasa de 0,4 °C,
+  salvo en San Juan de Lurigancho (1,3 °C).
+- **Mínimas de madrugada:** el error baja a 0,7 °C de media.
 - **Máximas:** las estaciones de la costa llegaron a entre 30,3 y 33,6 °C; en esos puntos WRF da de
   29,0 a 31,2 °C.
 - **Lluvia:** el modelo capta la convección de la tarde, pero no que descienda por el valle del Rímac
-  hasta Chosica.
+  hasta Chosica. Tampoco da la llovizna de Villa María del Triunfo (272 m), de hasta 0,5 mm por hora
+  entre las 23:00 y las 07:00. Ninguna otra estación midió lluvia de madrugada.
 - **Viento:** el exceso es coherente con la falta de un esquema urbano. También puede influir la
   ubicación de los sensores, que no siempre miden a 10 m en campo abierto.
 
@@ -168,9 +193,9 @@ guardó ráfagas.
 
 ## Limitaciones
 
-- **Verificación parcial.** Cubre un solo día, hasta las 22:00, con datos que SENAMHI publica sin
-  control de calidad. Solo dos estaciones miden temperatura en la sierra, y Santiago de Tuna está en
-  el margen del dominio.
+- **Verificación parcial.** Cubre un solo periodo de 24 h, con datos que SENAMHI publica sin control
+  de calidad y algunas horas faltantes. Solo dos estaciones miden temperatura en la sierra, y
+  Santiago de Tuna está en el margen del dominio.
 - **Una sola corrida.** No hay ensamble, así que no se puede estimar la incertidumbre.
 - **Arranque del modelo.** La hora 0 es la condición inicial interpolada y se excluye de los valores
   extremos. Las primeras horas también están afectadas por el ajuste del modelo, y la lluvia de la
@@ -181,7 +206,8 @@ guardó ráfagas.
 - **Mar fijo.** La temperatura del mar viene de GFS y no cambia durante la corrida, lo que condiciona
   la temperatura nocturna de la costa.
 - **Ciudad simplificada.** Sin esquema urbano, la isla de calor de Lima no está bien representada. Es
-  coherente con el sesgo frío nocturno observado.
+  coherente con el frío nocturno observado, pero no basta como explicación: de día el sesgo es
+  parecido.
 
 ## Reproducir
 
