@@ -4,12 +4,12 @@
 Uso: python descargar_senamhi.py && python comparar_senamhi.py --dir ~/Z_WRF/test/em_real
 
 Usa el punto de grilla más cercano, sin corregir por altitud, y solo las horas con dato observado
-entre las 08:00 y las 22:00 del 31/12 (la hora 0 del modelo es la condición inicial).
+entre las 08:00 del 31/12 y las 07:00 del 01/01 (la hora 0 del modelo es la condición inicial).
 """
 import argparse
 import csv
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -62,13 +62,19 @@ for n, o in est.items():
     if not any(hay.values()):
         continue
     S[n] = s
+    mn = next((j for j, h in enumerate(hh) if h == datetime(2027, 1, 1)), None)
+    md = np.array([h >= datetime(2027, 1, 1) for h in hh]) & np.isfinite(s["to"])      # madrugada
     y, x = k
     v = d["pcp"][:, y - 5:y + 6, x - 5:x + 6]
     v = v[i[-1]] - v[0]
     ok = np.isfinite(s["to"])
     filas.append(dict(
-        estacion=n, altitud_m=alt, altura_modelo_m=round(s["hgt"]), horas=len(i), hasta=f"{hh[-1]:%H:%M}",
+        estacion=n, altitud_m=alt, altura_modelo_m=round(s["hgt"]), horas=len(i), hasta=f"{hh[-1]:%d/%m %H:%M}",
         t_max_obs=r1(np.nanmax(s["to"])) if hay["to"] else "", t_max_wrf=r1(s["tm"][ok].max()) if hay["to"] else "",
+        t_medianoche_obs=r1(s["to"][mn]) if mn is not None else "",
+        t_medianoche_wrf=r1(s["tm"][mn]) if mn is not None and np.isfinite(s["to"][mn]) else "",
+        t_min_madrugada_obs=r1(s["to"][md].min()) if md.any() else "",
+        t_min_madrugada_wrf=r1(s["tm"][md].min()) if md.any() else "", horas_madrugada=int(md.sum()),
         t_sesgo=r1(np.nanmean(s["tm"] - s["to"])) if hay["to"] else "",
         t_error_abs=r1(np.nanmean(abs(s["tm"] - s["to"]))) if hay["to"] else "",
         viento_medio_obs=r1(np.nanmean(s["wo"])) if hay["wo"] else "",
@@ -84,9 +90,15 @@ for nom, baja in (("costa y valle bajo (<600 m)", True), ("sierra", False)):
         e = grupo(c, baja)
         e = e[np.isfinite(e)]
         print(f"{nom:28s} {c} sesgo {e.mean():+.2f} {u}, error abs. medio {abs(e).mean():.2f}, n={e.size}")
-for franja, hs in (("día 08–18", range(8, 19)), ("noche 19–22", range(19, 23))):
-    e = np.concatenate([(s["tm"] - s["to"])[[h.hour in hs for h in s["hora"]]] for s in S.values() if s["alt"] < 600])
-    print(f"costa T {franja}: sesgo {np.nanmean(e):+.2f}")
+F = lambda *x: datetime(*x)
+for franja, h0, h1 in (("día 31/12 08–18", F(2026, 12, 31, 8), F(2026, 12, 31, 18)),
+                       ("noche 31/12 19–23", F(2026, 12, 31, 19), F(2026, 12, 31, 23)),
+                       ("madrugada 01/01 00–07", F(2027, 1, 1, 0), F(2027, 1, 1, 7))):
+    for c, u in (("t", "°C"), ("w", "m/s")):
+        e = np.concatenate([(s[c + "m"] - s[c + "o"])[[h0 <= h <= h1 for h in s["hora"]]]
+                            for s in S.values() if s["alt"] < 600])
+        e = e[np.isfinite(e)]
+        print(f"costa {c} {franja}:", f"sesgo {e.mean():+.2f} {u}, n={e.size}" if e.size else "sin datos todavía")
 bajas = [s for s in S.values() if s["alt"] < 600]
 print("viento medio costa obs/wrf", *(round(np.nanmean(np.concatenate([np.where(np.isfinite(s["wo"]), s[c], np.nan)
                                                                    for s in bajas])), 2) for c in ("wo", "wm")))
@@ -118,18 +130,21 @@ for k, x in D.items():
 
 
 # ---------------------------------------------------------------- figuras
+FIN = max(s["hora"][-1] for s in S.values()) + timedelta(minutes=40)
+
+
 def paneles(nombres, forma, tam, titulo, ylabel, nombre, dibujar, **k):
     fig, axs = plt.subplots(*forma, figsize=tam, layout="constrained", sharex=True, **k)
     for ax, n in zip(axs.flat, nombres):
         eje_horas(ax, S[n]["hora"])
-        ax.set_xlim(datetime(2026, 12, 31, 7, 20), datetime(2026, 12, 31, 22, 40))
-        for t in ax.texts:
+        ax.set_xlim(datetime(2026, 12, 31, 7, 20), FIN)
+        for t in list(ax.texts):
             t.remove()
         dibujar(ax, S[n])
         ax.set_xlabel("")
         ax.set_title(f"{n} ({S[n]['alt']} m)", loc="left")
     fig.supylabel(ylabel, fontsize=10, color="#666666")
-    fig.supxlabel("Hora local, 31/12/2026", fontsize=10, color="#666666")
+    fig.supxlabel("Hora local (31/12 → 01/01)", fontsize=10, color="#666666")
     fig.suptitle(titulo, fontsize=13, weight="bold")
     fig.legend(*axs.flat[0].get_legend_handles_labels(), loc="outside lower right", ncols=2, frameon=False)
     guardar(fig, nombre)
@@ -141,8 +156,8 @@ def temp(ax, s):
 
 
 def lluvia(ax, s):
-    x = np.array([h.hour for h in s["hora"]]) / 24
-    b = datetime(2026, 12, 31).toordinal() - datetime(1970, 1, 1).toordinal()
+    x, b = np.array([(h - datetime(2026, 12, 31)).total_seconds() / 86400 for h in s["hora"]]), \
+        (datetime(2026, 12, 31) - datetime(1970, 1, 1)).days
     ax.bar(b + x - 0.0085, s["rm"], 0.016, color=WRF, label="WRF")
     ax.bar(b + x + 0.0085, s["ro"], 0.016, color=OBS, label="Estación SENAMHI")
     ax.xaxis_date()
