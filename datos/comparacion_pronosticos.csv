@@ -1,0 +1,8 @@
+zona,dominio,altura_modelo_m,t_max_3112_senamhi,t_max_3112_wrf,t_min_0101_senamhi,t_min_0101_wrf,condicion_3112_senamhi,lluvia_3112_wrf_mm
+Lima Oeste / Callao,d03,80,32,29.4,26,24.9,nublado parcial; llovizna ligera,0.0
+Lima Este,d03,251,31,30.2,24,24.4,nublado parcial; lluvia ligera,0.0
+Chosica,d03,988,29,28.3,22,21.1,cubierto por la tarde con lluvia ligera,0.0
+Canta,d02,2826,20,17.2,7,12.2,cubierto por la tarde con chubascos ligeros,9.0
+Matucana,d02,2864,24,16.7,12,11.1,cubierto por la tarde con chubascos ligeros,2.3
+Huarochirí,d02,3088,22,15.6,8,9.3,cubierto por la tarde con chubascos ligeros,0.3
+Casapalca,d02,4702,17,9.7,5,1.4,cubierto por la tarde con chubascos ligeros,21.7

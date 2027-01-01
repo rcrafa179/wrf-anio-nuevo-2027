@@ -113,10 +113,11 @@ def mapa(ax, d, campo, cmap, norm):
     ax.set_aspect(1 / np.cos(np.radians(d["lat"].mean())))
     ax.set_xlim(d["lon"].min(), d["lon"].max())
     ax.set_ylim(d["lat"].min(), d["lat"].max())
-    grande = np.ptp(d["lat"]) > 4
+    alto = np.ptp(d["lat"])
+    paso = 2 if alto > 4 else 1 if alto > 2 else 0.25
     for eje, letra in ((ax.xaxis, "O"), (ax.yaxis, "S")):
-        eje.set_major_locator(plt.MultipleLocator(2 if grande else 0.25))
-        eje.set_major_formatter(lambda x, _, l=letra: f"{abs(x):.{0 if grande else 2}f}°{l}".replace(".", ","))
+        eje.set_major_locator(plt.MultipleLocator(paso))
+        eje.set_major_formatter(lambda x, _, l=letra: f"{abs(x):.{2 if paso < 1 else 0}f}°{l}".replace(".", ","))
     ax.tick_params(labelsize=8, length=2)
     for s in ax.spines.values():
         s.set_visible(True)

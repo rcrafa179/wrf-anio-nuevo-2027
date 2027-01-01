@@ -1,0 +1,19 @@
+estacion,altitud_m,altura_modelo_m,horas,hasta,t_max_obs,t_max_wrf,t_sesgo,t_error_abs,viento_medio_obs,viento_medio_wrf,lluvia_obs_mm,lluvia_wrf_mm,lluvia_wrf_entorno_11km,en_margen
+Pantanos de Villa,3,7,15,22:00,,,,,2.0,3.9,0.0,0.0,0.0–0.0,False
+Antonio Raymondi,47,44,14,21:00,,,,,,,0.0,0.0,0.0–0.0,False
+San Martín de Porres,56,52,15,22:00,31.2,30.1,-1.0,1.0,,,0.0,0.0,0.0–0.0,False
+Las Palmas,74,61,15,22:00,32.1,29.1,-2.1,2.1,1.0,4.4,0.0,0.0,0.0–0.0,False
+Campo de Marte,117,128,14,21:00,31.4,29.0,-1.4,1.4,2.1,4.5,0.0,0.0,0.0–0.0,False
+San Borja,128,129,15,22:00,31.4,29.6,-1.2,1.3,1.1,4.2,,,,False
+Carabayllo,179,223,15,22:00,33.1,30.7,-2.1,2.1,0.7,3.8,,,,False
+Puente Piedra,180,189,15,22:00,33.6,31.2,-1.7,1.7,1.2,2.9,0.0,0.0,0.0–0.0,False
+San Juan de Lurigancho,240,256,15,22:00,31.7,30.5,-0.7,0.7,2.0,3.1,0.0,0.0,0.0–0.0,False
+Von Humboldt,247,257,15,22:00,32.0,30.4,-0.3,0.8,2.3,3.3,0.0,0.0,0.0–0.0,False
+Santa Anita,253,262,13,20:00,31.2,30.0,-0.5,0.9,1.7,3.6,,,,False
+Villa María del Triunfo,272,319,15,22:00,,,,,1.3,3.2,0.0,0.0,0.0–0.1,False
+Ceres,339,328,15,22:00,30.7,30.1,-0.3,0.6,,,,,,False
+Ñaña,553,582,14,21:00,30.3,29.8,0.5,0.8,2.0,3.4,0.0,0.0,0.0–0.0,False
+Chosica,867,988,15,22:00,,,,,,,1.7,0.0,0.0–0.4,False
+Santa Eulalia,944,1058,13,20:00,,,,,,,3.2,0.0,0.0–4.1,False
+Santiago de Tuna,2926,2970,14,21:00,18.4,14.1,-1.3,1.7,1.1,1.6,7.8,16.0,2.5–63.4,True
+San Mateo de Otao,3506,3542,13,21:00,14.0,12.3,0.4,1.1,0.5,1.5,18.8,11.0,0.9–34.6,False

@@ -3,8 +3,9 @@
 Análisis de temperatura, precipitación y viento de una simulación WRF de 24 horas,
 del 31/12/2026 07:00 al 01/01/2027 07:00, hora local (HL = UTC−5).
 
-> Es un pronóstico del modelo y **no se ha contrastado con observaciones**.
-> No reemplaza los avisos oficiales de SENAMHI.
+> Es un pronóstico experimental y no reemplaza los avisos oficiales de SENAMHI. La
+> [comparación con sus estaciones](#comparación-con-senamhi) cubre hasta las 22:00 del 31/12: la
+> medianoche y la madrugada siguen sin verificar.
 
 ## Resultados principales
 
@@ -16,6 +17,9 @@ del 31/12/2026 07:00 al 01/01/2027 07:00, hora local (HL = UTC−5).
   13:00 y las 19:00. Por encima de 3500 m la media es de 31 mm en 24 h.
 - **Viento:** brisa del sur con máximo hacia las 14:00 (de 4,5 a 6 m/s en la ciudad), que se debilita
   por la noche.
+- **Frente a las estaciones de SENAMHI:** WRF acierta la lluvia de la tarde en la sierra alta, pero
+  en la costa queda 1,0 °C frío y da más del doble del viento medido. Es probable que la
+  medianoche real sea algo más cálida que la pronosticada.
 
 | Localidad | Altura en el modelo (m) | T máx (°C) | T mín (°C) | T a medianoche (°C) | Viento máx (m/s) | Viento a medianoche | Lluvia 24 h (mm) |
 |---|--:|--:|--:|--:|--:|---|--:|
@@ -64,6 +68,13 @@ La configuración completa está en [`namelists/`](namelists/).
 
 ## Precipitación
 
+![Animación de la lluvia hora a hora](figuras/precipitacion.gif)
+
+La lluvia no llega desde fuera: nace sobre la cordillera. Aparece dispersa hacia las 10:00, se
+organiza entre las 14:00 y las 18:00 en una banda paralela a los Andes, avanza un poco hacia el oeste sin
+alcanzar la costa y se deshace desde las 19:00. De madrugada queda un resto débil al norte. Cada
+cuadro es la lluvia de una hora, sin interpolar.
+
 ![Mapas de precipitación](figuras/04_precipitacion_mapas.png)
 ![Precipitación por altitud y hora](figuras/05_precipitacion_altitud_hora.png)
 
@@ -98,10 +109,68 @@ La configuración completa está en [`namelists/`](namelists/).
 - **En La Molina** cambia de suroeste a este hacia las 18:00, lo que apunta a un flujo nocturno que
   baja de los cerros.
 
+## Comparación con SENAMHI
+
+Información consultada el 31/12/2026 a las 22:10 HL en el
+[Observatorio de SENAMHI](https://observatorio.senamhi.gob.pe). Hay dos comparaciones distintas:
+con lo **medido** en sus estaciones, que indica si WRF acertó, y con lo **pronosticado** por
+SENAMHI, que solo indica si ambos coinciden.
+
+### Con las estaciones
+
+Lecturas horarias de 18 estaciones automáticas dentro de d03, de las 08:00 a las 20:00–22:00.
+
+![Temperatura de WRF y estaciones](figuras/08_senamhi_temperatura.png)
+![Lluvia de WRF y estaciones](figuras/09_senamhi_lluvia.png)
+
+| Variable | Zona | Resultado |
+|---|---|---|
+| Temperatura | Costa y valle bajo (11 estaciones) | WRF 1,0 °C más frío de media; 1,2 °C de 19:00 a 22:00 |
+| Temperatura | Sierra (2 estaciones) | Error medio de 1,4 °C; WRF no reproduce la máxima de la mañana |
+| Viento | Costa y valle bajo (11 estaciones) | WRF 3,6 m/s, estaciones 1,6 m/s |
+| Lluvia | Costa y valle bajo (10 estaciones) | Ni WRF ni las estaciones registran lluvia |
+| Lluvia | San Mateo de Otao (3506 m) | WRF 11,0 mm, estación 18,8 mm; **ambos con el pico a las 17:00** |
+| Lluvia | Santiago de Tuna (2926 m) | WRF 16,0 mm desde la mañana, estación 7,8 mm desde las 18:00 |
+| Lluvia | Santa Eulalia y Chosica (unos 900 m) | WRF nada, estaciones 3,2 y 1,7 mm al anochecer |
+
+- **Máximas:** las estaciones de la costa llegaron a entre 30,3 y 33,6 °C; en esos puntos WRF da de
+  29,0 a 31,2 °C.
+- **Lluvia:** el modelo capta la convección de la tarde, pero no que descienda por el valle del Rímac
+  hasta Chosica.
+- **Viento:** el exceso es coherente con la falta de un esquema urbano. También puede influir la
+  ubicación de los sensores, que no siempre miden a 10 m en campo abierto.
+
+### Con los pronósticos por zona
+
+| Zona | T máx 31/12: SENAMHI | WRF | T mín 01/01: SENAMHI | WRF | Condición según SENAMHI, 31/12 | Lluvia WRF, 31/12 (mm) |
+|---|--:|--:|--:|--:|---|--:|
+| Lima Oeste / Callao | 32 | 29,4 | 26 | 24,9 | Llovizna ligera | 0,0 |
+| Lima Este | 31 | 30,2 | 24 | 24,4 | Lluvia ligera | 0,0 |
+| Chosica | 29 | 28,3 | 22 | 21,1 | Lluvia ligera por la tarde | 0,0 |
+| Canta | 20 | 17,2 | 7 | 12,2 | Chubascos ligeros por la tarde | 9,0 |
+| Matucana* | 24 | 16,7 | 12 | 11,1 | Chubascos ligeros por la tarde | 2,3 |
+| Huarochirí | 22 | 15,6 | 8 | 9,3 | Chubascos ligeros por la tarde | 0,3 |
+| Casapalca* | 17 | 9,7 | 5 | 1,4 | Chubascos ligeros por la tarde | 21,7 |
+
+Las cuatro últimas zonas usan d02 (3 km). \* El terreno del modelo está unos 400 m por encima de la
+estación, lo que explica cerca de 2,5 °C de la diferencia.
+
+### Con los avisos vigentes
+
+| Aviso de SENAMHI | Qué prevé para el 31/12 | WRF |
+|---|---|---|
+| [N.° 545](https://observatorio.senamhi.gob.pe/avisos/avisos-meteorologicos/29524), precipitaciones | 5 a 30 mm/día en la sierra centro | **Coincide en lo general.** Por encima de 2500 m, mediana de 8 mm en d02 y 15 mm en d03. El 21 % del área de d03 supera 30 mm |
+| [N.° 546](https://observatorio.senamhi.gob.pe/avisos/avisos-meteorologicos/29525), calor diurno | Máximas de 25 a 32 °C en la costa centro | **Coincide**, en la parte media y alta del rango |
+| [N.° 547](https://observatorio.senamhi.gob.pe/avisos/avisos-meteorologicos/29526), calor nocturno | Mínimas de 20 a 26 °C en la costa centro | **Coincide**, con mínimas de 24,5 a 25,6 °C |
+
+Los avisos también mencionan ráfagas de 40 a 45 km/h. No se pueden comparar porque la corrida no
+guardó ráfagas.
+
 ## Limitaciones
 
-- **Sin verificación.** Faltaría comparar con estaciones, por ejemplo el METAR del aeropuerto
-  Jorge Chávez y las estaciones de SENAMHI.
+- **Verificación parcial.** Cubre un solo día, hasta las 22:00, con datos que SENAMHI publica sin
+  control de calidad. Solo dos estaciones miden temperatura en la sierra, y Santiago de Tuna está en
+  el margen del dominio.
 - **Una sola corrida.** No hay ensamble, así que no se puede estimar la incertidumbre.
 - **Arranque del modelo.** La hora 0 es la condición inicial interpolada y se excluye de los valores
   extremos. Las primeras horas también están afectadas por el ajuste del modelo, y la lluvia de la
@@ -109,15 +178,19 @@ La configuración completa está en [`namelists/`](namelists/).
 - **Bordes de los dominios.** Se excluyen 10 celdas por lado de todas las estadísticas. Importa: el
   máximo bruto de lluvia en d03 (113 mm) está a 5 celdas del borde norte y no se considera fiable. En
   el mapa de lluvia, la línea discontinua marca la zona utilizada.
-- **Mar fijo.** La temperatura del mar viene de GFS y no cambia durante la corrida. Si es demasiado
-  alta, las noches costeras también lo serán.
-- **Ciudad simplificada.** Sin esquema urbano, la isla de calor de Lima no está bien representada.
+- **Mar fijo.** La temperatura del mar viene de GFS y no cambia durante la corrida, lo que condiciona
+  la temperatura nocturna de la costa.
+- **Ciudad simplificada.** Sin esquema urbano, la isla de calor de Lima no está bien representada. Es
+  coherente con el sesgo frío nocturno observado.
 
 ## Reproducir
 
 ```bash
 pip install -r requirements.txt
 python analisis_wrf.py --dir ~/Z_WRF/test/em_real
+python gif_precipitacion.py --dir ~/Z_WRF/test/em_real
+python descargar_senamhi.py
+python comparar_senamhi.py --dir ~/Z_WRF/test/em_real
 ```
 
 Con `--dir` se indica la carpeta de los `wrfout_d0*`. Estos archivos (unos 4,7 GB) no están en el
@@ -126,6 +199,10 @@ repositorio por su tamaño.
 | Ruta | Contenido |
 |---|---|
 | `analisis_wrf.py` | Lectura, controles, tablas y figuras |
+| `gif_precipitacion.py` | Animación de la lluvia |
+| `descargar_senamhi.py`, `comparar_senamhi.py` | Lecturas de SENAMHI y comparación |
+| `datos/senamhi_*.csv` | Lecturas de estaciones y pronósticos por zona, de SENAMHI |
+| `datos/comparacion_*.csv` | WRF frente a estaciones y pronósticos |
 | `datos/localidades_resumen.csv` | Extremos y valores a medianoche por localidad |
 | `datos/localidades_horario.csv` | Serie horaria por localidad |
 | `datos/zonas_horario_d03.csv` | Medias horarias de mar, costa y sierra |
