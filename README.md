@@ -4,12 +4,15 @@ Análisis de temperatura, precipitación y viento de una simulación WRF de 24 h
 del 31/12/2026 07:00 al 01/01/2027 07:00, hora local (HL = UTC−5).
 
 > Es un pronóstico experimental y no reemplaza los avisos oficiales de SENAMHI. La
-> [comparación con sus estaciones](#comparación-con-senamhi) cubre ya todo el periodo, hasta las
-> 07:00 del 01/01, con datos sin control de calidad.
+> [versión original](https://github.com/rcrafa179/wrf-anio-nuevo-2027/tree/48a566b) es del 31/12/2026 a las
+> 22:05 HL, con el periodo ya en curso, y sus cifras no se han modificado después.
+>
+> **Actualización del 01/01/2027:** se añade la
+> [verificación con datos de SENAMHI](#actualización-del-01012027-verificación-con-senamhi).
 
-## Resultados principales
+## Resultados del pronóstico
 
-- **Medianoche en Lima, según WRF: cálida y sin lluvia.** Entre 24,8 y 26,2 °C en las localidades
+- **Medianoche en Lima: cálida y sin lluvia.** Entre 24,8 y 26,2 °C en las localidades
   costeras, con viento de 2 a 4 m/s, sobre todo del sur.
 - **Temperatura:** máximas de 28 a 30 °C en la costa, entre las 11:00 y las 13:00. La noche casi
   no refresca: las mínimas quedan entre 24,5 y 25,6 °C.
@@ -17,10 +20,6 @@ del 31/12/2026 07:00 al 01/01/2027 07:00, hora local (HL = UTC−5).
   13:00 y las 19:00. Por encima de 3500 m la media es de 31 mm en 24 h.
 - **Viento:** brisa del sur con máximo hacia las 14:00 (de 4,5 a 6 m/s en la ciudad), que se debilita
   por la noche.
-- **Frente a las estaciones de SENAMHI:** WRF acierta la lluvia de la tarde en la sierra alta, pero
-  en la costa queda 1,0 °C frío y da más del doble del viento medido. Como se esperaba, **la
-  medianoche real fue más cálida que la pronosticada**: 26,2 °C de media en 11 estaciones, frente a
-  25,0 °C en WRF. El modelo tampoco dio la llovizna de madrugada medida en Villa María del Triunfo.
 
 | Localidad | Altura en el modelo (m) | T máx (°C) | T mín (°C) | T a medianoche (°C) | Viento máx (m/s) | Viento a medianoche | Lluvia 24 h (mm) |
 |---|--:|--:|--:|--:|--:|---|--:|
@@ -110,7 +109,27 @@ cuadro es la lluvia de una hora, sin interpolar.
 - **En La Molina** cambia de suroeste a este hacia las 18:00, lo que apunta a un flujo nocturno que
   baja de los cerros.
 
-## Comparación con SENAMHI
+## Limitaciones del pronóstico
+
+- **Una sola corrida.** No hay ensamble, así que no se puede estimar la incertidumbre.
+- **Arranque del modelo.** La hora 0 es la condición inicial interpolada y se excluye de los valores
+  extremos. Las primeras horas también están afectadas por el ajuste del modelo, y la lluvia de la
+  mañana puede estar subestimada.
+- **Bordes de los dominios.** Se excluyen 10 celdas por lado de todas las estadísticas. Importa: el
+  máximo bruto de lluvia en d03 (113 mm) está a 5 celdas del borde norte y no se considera fiable. En
+  el mapa de lluvia, la línea discontinua marca la zona utilizada.
+- **Mar fijo.** La temperatura del mar viene de GFS y no cambia durante la corrida. Si es demasiado
+  alta, las noches costeras también lo serán.
+- **Ciudad simplificada.** Sin esquema urbano, la isla de calor de Lima no está bien representada.
+
+## Actualización del 01/01/2027: verificación con SENAMHI
+
+Esta sección se añadió después del pronóstico y no cambia ninguna de sus cifras.
+
+**En resumen:** WRF acierta la lluvia de la tarde en la sierra alta, pero en la costa queda 1,0 °C
+frío y da más del doble del viento medido. La medianoche real fue más cálida que la pronosticada:
+26,2 °C de media en 11 estaciones, frente a 25,0 °C en WRF. El modelo tampoco dio la llovizna de
+madrugada medida en Villa María del Triunfo.
 
 Información del [Observatorio de SENAMHI](https://observatorio.senamhi.gob.pe). Las lecturas de las
 estaciones se consultaron el 01/01/2027 a las 08:41 HL; los pronósticos por zona y los avisos, el
@@ -162,6 +181,8 @@ Medianoche y madrugada en la costa y el valle bajo:
 - **Lluvia:** el modelo capta la convección de la tarde, pero no que descienda por el valle del Rímac
   hasta Chosica. Tampoco da la llovizna de Villa María del Triunfo (272 m), de hasta 0,5 mm por hora
   entre las 23:00 y las 07:00. Ninguna otra estación midió lluvia de madrugada.
+- **Frío en la costa:** la falta de un esquema urbano es coherente con el sesgo nocturno, pero no basta
+  como explicación, porque de día el sesgo es parecido.
 - **Viento:** el exceso es coherente con la falta de un esquema urbano. También puede influir la
   ubicación de los sensores, que no siempre miden a 10 m en campo abierto.
 
@@ -191,23 +212,11 @@ estación, lo que explica cerca de 2,5 °C de la diferencia.
 Los avisos también mencionan ráfagas de 40 a 45 km/h. No se pueden comparar porque la corrida no
 guardó ráfagas.
 
-## Limitaciones
+### Límites de la verificación
 
-- **Verificación parcial.** Cubre un solo periodo de 24 h, con datos que SENAMHI publica sin control
-  de calidad y algunas horas faltantes. Solo dos estaciones miden temperatura en la sierra, y
-  Santiago de Tuna está en el margen del dominio.
-- **Una sola corrida.** No hay ensamble, así que no se puede estimar la incertidumbre.
-- **Arranque del modelo.** La hora 0 es la condición inicial interpolada y se excluye de los valores
-  extremos. Las primeras horas también están afectadas por el ajuste del modelo, y la lluvia de la
-  mañana puede estar subestimada.
-- **Bordes de los dominios.** Se excluyen 10 celdas por lado de todas las estadísticas. Importa: el
-  máximo bruto de lluvia en d03 (113 mm) está a 5 celdas del borde norte y no se considera fiable. En
-  el mapa de lluvia, la línea discontinua marca la zona utilizada.
-- **Mar fijo.** La temperatura del mar viene de GFS y no cambia durante la corrida, lo que condiciona
-  la temperatura nocturna de la costa.
-- **Ciudad simplificada.** Sin esquema urbano, la isla de calor de Lima no está bien representada. Es
-  coherente con el frío nocturno observado, pero no basta como explicación: de día el sesgo es
-  parecido.
+Cubre un solo periodo de 24 h, con datos que SENAMHI publica sin control de calidad y algunas horas
+faltantes. Solo dos estaciones miden temperatura en la sierra, y Santiago de Tuna está en el margen
+del dominio.
 
 ## Reproducir
 
@@ -238,3 +247,8 @@ repositorio por su tamaño.
 **Definiciones.** Costa: tierra por debajo de 300 m. Sierra: tierra desde 1500 m. Precipitación:
 `RAINC + RAINNC + RAINSH`, última salida menos la primera. Viento: U10 y V10 rotados a norte
 verdadero.
+
+## Licencia
+
+[MIT](LICENSE) para el código, las figuras y los resultados de WRF. Las lecturas, los pronósticos y los avisos
+de SENAMHI pertenecen a SENAMHI y no están cubiertos por esta licencia.
